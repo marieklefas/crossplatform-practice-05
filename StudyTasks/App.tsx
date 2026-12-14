@@ -43,6 +43,9 @@ export default function App() {
   const [title, setTitle] = useState('');
   const [error, setError] = useState('');
 
+  // Количество выполненных задач
+  const doneCount = tasks.filter((task) => task.done).length;
+
   // Добавление новой задачи
   function addTask() {
     const normalized = title.trim();
@@ -79,8 +82,14 @@ export default function App() {
     <SafeAreaProvider>
       <SafeAreaView style={styles.container}>
 
+        {/* Заголовок */}
         <Text style={styles.heading}>
           Учебные задачи
+        </Text>
+
+        {/* Прогресс выполнения */}
+        <Text style={styles.progress}>
+          Выполнено: {doneCount} из {tasks.length}
         </Text>
 
         {/* Форма добавления задачи */}
@@ -118,7 +127,11 @@ export default function App() {
         <FlatList
           data={tasks}
           keyExtractor={(item) => item.id}
-          contentContainerStyle={styles.list}
+          contentContainerStyle={
+            tasks.length === 0
+              ? styles.emptyContainer
+              : styles.list
+          }
 
           ListEmptyComponent={
             <Text style={styles.empty}>
@@ -132,10 +145,19 @@ export default function App() {
               accessibilityLabel={item.title}
               accessibilityState={{ checked: item.done }}
               onPress={() => toggleTask(item.id)}
-              style={styles.card}
+              style={({ pressed }) => [
+                styles.card,
+                item.done && styles.cardDone,
+                pressed && styles.pressed,
+              ]}
             >
               <View style={styles.cardText}>
-                <Text style={styles.taskTitle}>
+                <Text
+                  style={[
+                    styles.taskTitle,
+                    item.done && styles.taskTitleDone,
+                  ]}
+                >
                   {item.title}
                 </Text>
 
@@ -156,18 +178,96 @@ export default function App() {
   );
 }
 
-// Временное оформление
+// Окончательное оформление приложения
 const styles = StyleSheet.create({
-  container: { flex: 1 },
-  heading: { fontSize: 26, margin: 16 },
-  form: { gap: 10, padding: 16 },
-  input: { borderWidth: 1, padding: 12 },
-  error: { color: '#A33A32' },
-  list: { gap: 10, padding: 16 },
-  empty: { textAlign: 'center' },
-  card: { padding: 16, backgroundColor: '#EDF3F4' },
-  cardText: { flex: 1 },
-  taskTitle: { fontSize: 17 },
-  status: { marginTop: 6 },
-  mark: { fontSize: 24 },
+  container: {
+    flex: 1,
+    backgroundColor: '#FFFFFF',
+  },
+
+  heading: {
+    fontSize: 26,
+    fontWeight: '700',
+    marginHorizontal: 16,
+    marginTop: 12,
+  },
+
+  progress: {
+    margin: 16,
+    color: '#4B6268',
+  },
+
+  form: {
+    gap: 10,
+    paddingHorizontal: 16,
+    paddingBottom: 16,
+  },
+
+  input: {
+    borderWidth: 1,
+    borderColor: '#5D6D72',
+    borderRadius: 8,
+    padding: 12,
+    fontSize: 16,
+  },
+
+  error: {
+    color: '#A33A32',
+  },
+
+  list: {
+    gap: 10,
+    padding: 16,
+  },
+
+  emptyContainer: {
+    flexGrow: 1,
+    justifyContent: 'center',
+    padding: 16,
+  },
+
+  empty: {
+    textAlign: 'center',
+    color: '#5D6D72',
+  },
+
+  card: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 16,
+    borderRadius: 12,
+    backgroundColor: '#EDF3F4',
+  },
+
+  cardDone: {
+    backgroundColor: '#E2EEE5',
+  },
+
+  pressed: {
+    opacity: 0.7,
+  },
+
+  cardText: {
+    flex: 1,
+    marginRight: 12,
+  },
+
+  taskTitle: {
+    fontSize: 17,
+    fontWeight: '600',
+  },
+
+  taskTitleDone: {
+    textDecorationLine: 'line-through',
+  },
+
+  status: {
+    marginTop: 6,
+    color: '#4B6268',
+  },
+
+  mark: {
+    fontSize: 24,
+    color: '#37616B',
+  },
 });
