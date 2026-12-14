@@ -78,6 +78,13 @@ export default function App() {
     );
   }
 
+  // Удаление задачи (вариант 1)
+  function deleteTask(id: string) {
+    setTasks((previous) =>
+      previous.filter((task) => task.id !== id)
+    );
+  }
+
   return (
     <SafeAreaProvider>
       <SafeAreaView style={styles.container}>
@@ -99,7 +106,10 @@ export default function App() {
             value={title}
             onChangeText={(value) => {
               setTitle(value);
-              if (error) setError('');
+
+              if (error) {
+                setError('');
+              }
             }}
             onSubmitEditing={addTask}
             returnKeyType="done"
@@ -132,44 +142,70 @@ export default function App() {
               ? styles.emptyContainer
               : styles.list
           }
-
           ListEmptyComponent={
             <Text style={styles.empty}>
               Список пуст. Добавьте задачу.
             </Text>
           }
-
           renderItem={({ item }) => (
-            <Pressable
-              accessibilityRole="checkbox"
-              accessibilityLabel={item.title}
-              accessibilityState={{ checked: item.done }}
-              onPress={() => toggleTask(item.id)}
-              style={({ pressed }) => [
+            <View
+              style={[
                 styles.card,
                 item.done && styles.cardDone,
-                pressed && styles.pressed,
               ]}
             >
-              <View style={styles.cardText}>
-                <Text
-                  style={[
-                    styles.taskTitle,
-                    item.done && styles.taskTitleDone,
-                  ]}
-                >
-                  {item.title}
-                </Text>
 
-                <Text style={styles.status}>
-                  {item.done ? 'Выполнено' : 'В работе'}
-                </Text>
-              </View>
+              {/* Нажатие на задачу меняет статус */}
+              <Pressable
+                accessibilityRole="checkbox"
+                accessibilityLabel={item.title}
+                accessibilityState={{
+                  checked: item.done,
+                }}
+                onPress={() => toggleTask(item.id)}
+                style={({ pressed }) => [
+                  styles.cardToggle,
+                  pressed && styles.pressed,
+                ]}
+              >
+                <View style={styles.cardText}>
+                  <Text
+                    style={[
+                      styles.taskTitle,
+                      item.done && styles.taskTitleDone,
+                    ]}
+                  >
+                    {item.title}
+                  </Text>
 
-              <Text style={styles.mark}>
-                {item.done ? '✓' : '○'}
-              </Text>
-            </Pressable>
+                  <Text style={styles.status}>
+                    {item.done ? 'Выполнено' : 'В работе'}
+                  </Text>
+                </View>
+
+                <Text style={styles.mark}>
+                  {item.done ? '✓' : '○'}
+                </Text>
+              </Pressable>
+
+              {/* Кнопка удаления — вариант 1 */}
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={
+                  `Удалить задачу: ${item.title}`
+                }
+                onPress={() => deleteTask(item.id)}
+                style={({ pressed }) => [
+                  styles.deleteButton,
+                  pressed && styles.pressed,
+                ]}
+              >
+                <Text style={styles.deleteButtonText}>
+                  Удалить
+                </Text>
+              </Pressable>
+
+            </View>
           )}
         />
 
@@ -178,7 +214,7 @@ export default function App() {
   );
 }
 
-// Окончательное оформление приложения
+// Оформление приложения
 const styles = StyleSheet.create({
   container: {
     flex: 1,
@@ -243,13 +279,19 @@ const styles = StyleSheet.create({
     backgroundColor: '#E2EEE5',
   },
 
+  cardToggle: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+
   pressed: {
-    opacity: 0.7,
+    opacity: 0.6,
   },
 
   cardText: {
     flex: 1,
-    marginRight: 12,
+    marginRight: 8,
   },
 
   taskTitle: {
@@ -269,5 +311,20 @@ const styles = StyleSheet.create({
   mark: {
     fontSize: 24,
     color: '#37616B',
+  },
+
+  // Стили кнопки удаления
+  deleteButton: {
+    marginLeft: 12,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    backgroundColor: '#FBE9E7',
+    borderRadius: 8,
+  },
+
+  deleteButtonText: {
+    color: '#B3261E',
+    fontSize: 14,
+    fontWeight: '600',
   },
 });
