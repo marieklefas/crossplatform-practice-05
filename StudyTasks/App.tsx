@@ -47,32 +47,43 @@ export default function App() {
   function addTask() {
     const normalized = title.trim();
 
-    // Проверка пустого ввода
     if (!normalized) {
       setError('Введите название задачи');
       return;
     }
 
-    // Создание новой задачи
     const newTask: Task = {
       id: Date.now().toString(),
       title: normalized,
       done: false,
     };
 
-    // Добавление в начало списка
     setTasks((previous) => [newTask, ...previous]);
 
-    // Очистка поля и ошибки
     setTitle('');
     setError('');
+  }
+
+  // Переключение статуса задачи
+  function toggleTask(id: string) {
+    setTasks((previous) =>
+      previous.map((task) =>
+        task.id === id
+          ? { ...task, done: !task.done }
+          : task
+      )
+    );
   }
 
   return (
     <SafeAreaProvider>
       <SafeAreaView style={styles.container}>
-        <Text style={styles.heading}>Учебные задачи</Text>
 
+        <Text style={styles.heading}>
+          Учебные задачи
+        </Text>
+
+        {/* Форма добавления задачи */}
         <View style={styles.form}>
           <TextInput
             accessibilityLabel="Название новой задачи"
@@ -102,6 +113,44 @@ export default function App() {
             onPress={addTask}
           />
         </View>
+
+        {/* Список задач */}
+        <FlatList
+          data={tasks}
+          keyExtractor={(item) => item.id}
+          contentContainerStyle={styles.list}
+
+          ListEmptyComponent={
+            <Text style={styles.empty}>
+              Список пуст. Добавьте задачу.
+            </Text>
+          }
+
+          renderItem={({ item }) => (
+            <Pressable
+              accessibilityRole="checkbox"
+              accessibilityLabel={item.title}
+              accessibilityState={{ checked: item.done }}
+              onPress={() => toggleTask(item.id)}
+              style={styles.card}
+            >
+              <View style={styles.cardText}>
+                <Text style={styles.taskTitle}>
+                  {item.title}
+                </Text>
+
+                <Text style={styles.status}>
+                  {item.done ? 'Выполнено' : 'В работе'}
+                </Text>
+              </View>
+
+              <Text style={styles.mark}>
+                {item.done ? '✓' : '○'}
+              </Text>
+            </Pressable>
+          )}
+        />
+
       </SafeAreaView>
     </SafeAreaProvider>
   );
