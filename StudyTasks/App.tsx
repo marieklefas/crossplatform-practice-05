@@ -1,20 +1,53 @@
-import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+
+import React, { useState } from 'react';
+
+import {
+  Button,
+  FlatList,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
+
+import {
+  SafeAreaProvider,
+  SafeAreaView,
+} from 'react-native-safe-area-context';
+
+// Тип данных одной задачи
+type Task = {
+  id: string;
+  title: string;
+  done: boolean;
+};
+
+// Две начальные задачи
+const initialTasks: Task[] = [
+  {
+    id: '1',
+    title: 'Изучить компоненты',
+    done: false,
+  },
+  {
+    id: '2',
+    title: 'Настроить проект',
+    done: true,
+  },
+];
 
 export default function App() {
+  // Состояния приложения
+  const [tasks, setTasks] = useState<Task[]>(initialTasks);
+  const [title, setTitle] = useState('');
+  const [error, setError] = useState('');
+
   return (
-    <View style={styles.container}>
-      <Text>Проект запущен</Text>
-      <StatusBar style="auto" />
-    </View>
+    <SafeAreaProvider>
+      <SafeAreaView>
+        <Text>Учебные задачи</Text>
+      </SafeAreaView>
+    </SafeAreaProvider>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
